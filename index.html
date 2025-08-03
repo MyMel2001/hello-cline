@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hello World</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(45deg, #ff0000, #ff7300, #ffa400, #26ff00, #00fd9d, #00f3f8, #ad00fc);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      color: white;
+      font-size: 4rem;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 onclick="createConfetti()">Hello, AI!</h1>
+  </div>
+
+  <script>
+    function createConfetti() {
+      const canvas = document.createElement('canvas');
+      canvas.classList.add('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      const emojis = ['🤠', '🎉', '✨', '🎈', '🎊'];
+      const particles = [];
+
+      // Create multiple confetti particles (reduced count for performance)
+      for (let i = 0; i < 30; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 5,  // Reduced speed variation
+          vy: (Math.random() - 1) * 5,    // Reduced speed variation
+          rotation: Math.random() * 180,  // Reduced rotation range
+          vr: (Math.random() - 0.5) * 5,  // Reduced rotation speed
+          size: 15,                       // Fixed size for performance
+          life: 0,
+          maxLife: Math.random() * 60 + 60,
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        });
+      }
+
+      // Animation loop
+      function animate(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let p of particles) {
+          p.life++;
+          if (p.life > p.maxLife) continue;
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.vr;
+
+          const alpha = 1 - p.life / p.maxLife;
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillText(p.emoji, 0, 0);
+          ctx.restore();
+        }
+
+        if (particles.some(p => p.life < p.maxLife)) {
+          requestAnimationFrame(animate);
+        } else {
+          document.body.removeChild(canvas);
+        }
+      }
+
+      requestAnimationFrame(animate);
+
+      // Clean up after 3 seconds
+      setTimeout(() => {
+        document.body.removeChild(canvas);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
